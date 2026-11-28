@@ -58,7 +58,7 @@ export function DocumentViewPage() {
               Atur posisi TTD
             </button>
             <button className="btn-ghost border border-slate-300" disabled={refresh.isPending} onClick={() => refresh.mutate()}
-              title="Ambil ulang data terbaru pesanan & pengaturan (nomor dan tanggal dokumen tetap)">
+              title="Ambil ulang data terbaru pesanan (kop & TTD selalu ikut Pengaturan; nomor dan tanggal dokumen tetap)">
               {refresh.isPending ? 'Memperbarui…' : 'Perbarui data'}
             </button>
             <button className="btn-primary" onClick={() => window.print()}>Cetak / PDF</button>
@@ -66,7 +66,7 @@ export function DocumentViewPage() {
         )}
       </div>
       <div className="py-8 print:py-0">
-        <article className="doc-sheet mx-auto bg-white text-slate-900 shadow-lg">
+        <article className={`doc-sheet ${d.type === 'receipt' ? 'doc-landscape' : ''} mx-auto bg-white text-slate-900 shadow-lg`}>
           <Template doc={d} sigPosition={sig} editSig={editSig} onSigMove={setSig} />
         </article>
       </div>

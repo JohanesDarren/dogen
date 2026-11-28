@@ -26,6 +26,7 @@ body { @apply bg-slate-50 text-slate-800 antialiased; }
   padding: 14mm 16mm;
   font-size: 10.5pt;
 }
+.doc-sheet.doc-landscape { width: 297mm; min-height: 210mm; }
 .doc-table tr, .doc-keep { break-inside: avoid; }
 .doc-table thead { display: table-header-group; }
 .doc-table tfoot { display: table-row-group; }
@@ -34,6 +35,6 @@ body { @apply bg-slate-50 text-slate-800 antialiased; }
 
 @media print {
   html, body, #root { height: auto; background: white; }
-  .doc-sheet { width: auto; min-height: 0; padding: 0; box-shadow: none; margin: 0; }
+  .doc-sheet, .doc-sheet.doc-landscape { width: auto; min-height: 0; padding: 0; box-shadow: none; margin: 0; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

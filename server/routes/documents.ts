@@ -13,9 +13,15 @@ const { documents, orders } = schema
 
 type Target = { type: DocType; orderId: number; shipmentId?: number | null; paymentId?: number | null }
 
+/** Kop, penandatangan & TTD always follow current Settings; transaction data stays snapshotted. */
+function companyOf(settings: Settings): DocSnapshot['company'] {
+  const { numberFormats: _n, defaultSigPosition: _d, ...company } = settings
+  return company
+}
+
 async function buildSnapshot(t: Target, settings: Settings): Promise<DocSnapshot> {
   const order = await loadOrder(t.orderId)
-  const { numberFormats: _n, defaultSigPosition: _d, ...company } = settings
+  const company = companyOf(settings)
   const invoice = order.documents.find((d) => d.type === 'invoice')
 
   const snap: DocSnapshot = {
@@ -60,7 +66,7 @@ async function loadDocument(id: number): Promise<DocumentFull> {
   const [d] = await db.select().from(documents).where(eq(documents.id, id))
   if (!d) notFound('Dokumen')
   const { createdAt: _c, updatedAt: _u, ...doc } = d
-  return doc
+  return { ...doc, snapshot: { ...doc.snapshot, company: companyOf(await getSettings()) } }
 }
 
 const generateBody = z.object({
