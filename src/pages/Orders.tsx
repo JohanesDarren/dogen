@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { PageHeader } from '../components/PageHeader'
-import { Empty, PaymentBadge, Table } from '../components/ui'
+import { Plus, ShoppingBag } from 'lucide-react'
+import { Page, PageHeader } from '../components/PageHeader'
+import { DataTable, Empty, Loading, PaymentBadge, SearchInput } from '../components/ui'
 import { rupiah, tanggal } from '../lib/format'
 import { useOrders } from '../lib/queries'
 
@@ -12,26 +13,29 @@ export function OrdersPage() {
   const list = (orders.data ?? []).filter((o) => `${o.number} ${o.customer.name}`.toLowerCase().includes(q.toLowerCase()))
 
   return (
-    <div className="mx-auto max-w-6xl p-8">
+    <Page>
       <PageHeader
         title="Pesanan"
-        subtitle="Input pesanan sekali, lalu generate List Pemesanan, Invoice, Surat Jalan, dan Kwitansi."
-        actions={<Link to="/pesanan/baru" className="btn-primary">+ Pesanan Baru</Link>}
+        subtitle="Input pesanan sekali, lalu generate semua dokumennya."
+        actions={<Link to="/pesanan/baru" className="btn-primary hidden md:inline-flex"><Plus className="size-4" />Pesanan Baru</Link>}
       />
-      <input className="input mb-4 max-w-xs" placeholder="Cari nomor / customer…" value={q} onChange={(e) => setQ(e.target.value)} />
-      <Table head={['Nomor', 'Tanggal', 'Customer', 'Total', 'Dibayar', 'Status']}>
-        {list.map((o) => (
-          <tr key={o.id} className="cursor-pointer hover:bg-slate-50" onClick={() => nav(`/pesanan/${o.id}`)}>
-            <td className="px-4 py-3 font-mono text-xs font-medium text-brand-700">{o.number}</td>
-            <td className="px-4 py-3 whitespace-nowrap">{tanggal(o.date)}</td>
-            <td className="px-4 py-3 font-medium">{o.customer.name}</td>
-            <td className="px-4 py-3 tabular-nums">{rupiah(o.total)}</td>
-            <td className="px-4 py-3 tabular-nums text-slate-600">{rupiah(o.paid)}</td>
-            <td className="px-4 py-3"><PaymentBadge status={o.paymentStatus} /></td>
-          </tr>
-        ))}
-      </Table>
-      {orders.isSuccess && list.length === 0 && <Empty>Belum ada pesanan.</Empty>}
-    </div>
+      <SearchInput className="mb-4 sm:max-w-xs" placeholder="Cari nomor / customer…" value={q} onChange={setQ} />
+      {orders.isPending ? <Loading /> : (
+        <DataTable
+          rows={list}
+          rowKey={(o) => o.id}
+          onRowClick={(o) => nav(`/pesanan/${o.id}`)}
+          empty={<Empty icon={<ShoppingBag className="size-6" />}>{q ? 'Tidak ada yang cocok.' : 'Belum ada pesanan.'}</Empty>}
+          columns={[
+            { head: 'Nomor', mobile: 'meta', cell: (o) => <span className="font-mono text-xs text-brand-700">{o.number}</span> },
+            { head: 'Tanggal', className: 'whitespace-nowrap', cell: (o) => tanggal(o.date) },
+            { head: 'Customer', mobile: 'title', cell: (o) => <span className="font-semibold text-slate-900">{o.customer.name}</span> },
+            { head: 'Total', className: 'tabular-nums whitespace-nowrap', cell: (o) => rupiah(o.total) },
+            { head: 'Dibayar', className: 'tabular-nums whitespace-nowrap text-slate-600', mobile: 'hide', cell: (o) => rupiah(o.paid) },
+            { head: 'Status', mobile: 'aside', cell: (o) => <PaymentBadge status={o.paymentStatus} /> },
+          ]}
+        />
+      )}
+    </Page>
   )
 }

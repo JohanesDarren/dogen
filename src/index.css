@@ -1,23 +1,48 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
-  --color-brand-50: #f1f5fa;
-  --color-brand-100: #dde7f2;
-  --color-brand-600: #2b5283;
-  --color-brand-700: #1e3a5f;
-  --color-brand-800: #172d4a;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  /* indigo accent, from the reference UI */
+  --color-brand-50: #f1efff;
+  --color-brand-100: #e4e0ff;
+  --color-brand-200: #cbc3ff;
+  --color-brand-500: #5b47f0;
+  --color-brand-600: #4632d9;
+  --color-brand-700: #3a27b8;
+  --color-brand-800: #2e1f91;
+  --color-canvas: #f3f3f6;
 }
 
 html, body, #root { height: 100%; }
-body { @apply bg-slate-50 text-slate-800 antialiased; }
+body { @apply bg-canvas text-slate-800 antialiased; -webkit-tap-highlight-color: transparent; }
 
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
-@utility btn-primary { @apply btn bg-brand-700 text-white hover:bg-brand-800; }
+@utility btn {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition
+    active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+}
+@utility btn-primary { @apply btn bg-brand-600 text-white shadow-sm shadow-brand-600/25 hover:bg-brand-700; }
+@utility btn-outline { @apply btn border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50; }
 @utility btn-ghost { @apply btn text-slate-600 hover:bg-slate-100; }
-@utility input { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100; }
-@utility label { @apply mb-1 block text-sm font-medium text-slate-700; }
-@utility card { @apply rounded-lg border border-slate-200 bg-white; }
+@utility btn-icon { @apply inline-grid size-10 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 active:scale-95; }
+/* 16px on phones stops iOS Safari from zooming into focused inputs */
+@utility input {
+  @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-800 outline-none transition
+    placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 sm:text-sm;
+}
+@utility label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
+@utility card { @apply rounded-2xl border border-slate-200/80 bg-white; }
+@utility chip { @apply inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium; }
+
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.pt-safe { padding-top: env(safe-area-inset-top); }
+
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.anim-fade { animation: fade-in .15s ease-out; }
+.anim-sheet { animation: sheet-in .22s cubic-bezier(.2,.8,.2,1); }
+@media (min-width: 640px) { .anim-sheet { animation: pop-in .18s ease-out; } }
+@media (prefers-reduced-motion: reduce) { .anim-fade, .anim-sheet { animation: none; } }
 
 /* ---------- document sheet (A4) ---------- */
 .doc-sheet {
@@ -25,6 +50,8 @@ body { @apply bg-slate-50 text-slate-800 antialiased; }
   min-height: 297mm;
   padding: 14mm 16mm;
   font-size: 10.5pt;
+  /* documents keep the system font they were designed with, independent of the app font */
+  font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 .doc-sheet.doc-landscape { width: 297mm; min-height: 210mm; }
 .doc-table tr, .doc-keep { break-inside: avoid; }
@@ -35,6 +62,8 @@ body { @apply bg-slate-50 text-slate-800 antialiased; }
 
 @media print {
   html, body, #root { height: auto; background: white; }
+  .doc-fit { height: auto !important; }
+  .doc-fit > * { transform: none !important; }
   .doc-sheet, .doc-sheet.doc-landscape { width: auto; min-height: 0; padding: 0; box-shadow: none; margin: 0; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

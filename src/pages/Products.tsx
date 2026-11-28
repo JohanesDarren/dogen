@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { PageHeader } from '../components/PageHeader'
-import { Badge, DeleteButton, Empty, ErrorText, Field, Modal, Table } from '../components/ui'
+import { Boxes, Plus } from 'lucide-react'
+import { Page, PageHeader } from '../components/PageHeader'
+import { Badge, DataTable, DeleteButton, Empty, ErrorText, Field, Loading, Modal, SearchInput, Switch } from '../components/ui'
 import { api } from '../lib/api'
 import { rupiah } from '../lib/format'
 import { useApiMutation, useProducts } from '../lib/queries'
@@ -18,35 +19,35 @@ export function ProductsPage() {
   const list = (products.data ?? []).filter((p) => `${p.sku} ${p.name}`.toLowerCase().includes(q.toLowerCase()))
 
   return (
-    <div className="mx-auto max-w-6xl p-8">
+    <Page>
       <PageHeader
         title="Produk"
         subtitle="Katalog produk untuk dipilih saat membuat pesanan. Jumlah diisi di setiap pesanan."
-        actions={<button className="btn-primary" onClick={() => setEditing(blank)}>+ Produk</button>}
+        actions={<button className="btn-primary" onClick={() => setEditing(blank)}><Plus className="size-4" />Produk</button>}
       />
-      <input className="input mb-4 max-w-xs" placeholder="Cari kode / nama…" value={q} onChange={(e) => setQ(e.target.value)} />
-      <Table head={['Kode', 'Nama', 'Satuan', 'Harga', 'Status', '']}>
-        {list.map((p) => (
-          <tr key={p.id} className="hover:bg-slate-50">
-            <td className="px-4 py-3 font-mono text-xs text-slate-500">{p.sku || '—'}</td>
-            <td className="px-4 py-3 font-medium">{p.name}</td>
-            <td className="px-4 py-3">{p.unit}</td>
-            <td className="px-4 py-3 tabular-nums">{rupiah(p.defaultPrice)}</td>
-            <td className="px-4 py-3">{p.active ? <Badge className="bg-emerald-50 text-emerald-700 ring-emerald-200">Aktif</Badge> : <Badge>Nonaktif</Badge>}</td>
-            <td className="space-x-4 px-4 py-3 text-right whitespace-nowrap">
-              <button className="text-sm font-medium text-brand-700 hover:underline" onClick={() => setEditing(p)}>Edit</button>
-              <DeleteButton onConfirm={() => del.mutate(p.id)} />
-            </td>
-          </tr>
-        ))}
-      </Table>
-      {products.isSuccess && list.length === 0 && <Empty>Belum ada produk.</Empty>}
-      {editing && <ProductForm initial={editing} onClose={() => setEditing(null)} />}
-    </div>
+      <SearchInput className="mb-4 sm:max-w-xs" placeholder="Cari kode / nama…" value={q} onChange={setQ} />
+      {products.isPending ? <Loading /> : (
+        <DataTable
+          rows={list}
+          rowKey={(p) => p.id}
+          onRowClick={setEditing}
+          empty={<Empty icon={<Boxes className="size-6" />}>{q ? 'Tidak ada yang cocok.' : 'Belum ada produk.'}</Empty>}
+          columns={[
+            { head: 'Kode', mobile: 'meta', cell: (p) => <span className="font-mono text-xs text-slate-500">{p.sku || '—'}</span> },
+            { head: 'Nama', mobile: 'title', cell: (p) => <span className="font-semibold text-slate-900">{p.name}</span> },
+            { head: 'Satuan', cell: (p) => p.unit },
+            { head: 'Harga', className: 'tabular-nums whitespace-nowrap', cell: (p) => rupiah(p.defaultPrice) },
+            { head: 'Status', mobile: 'aside', cell: (p) => p.active ? <Badge className="bg-emerald-50 text-emerald-700" dot="bg-emerald-500">Aktif</Badge> : <Badge>Nonaktif</Badge> },
+            { head: '', mobile: 'hide', className: 'w-12 text-right', cell: (p) => <DeleteButton icon onConfirm={() => del.mutate(p.id)} /> },
+          ]}
+        />
+      )}
+      {editing && <ProductForm initial={editing} onClose={() => setEditing(null)} onDelete={editing.id ? () => del.mutate(editing.id!, { onSuccess: () => setEditing(null) }) : undefined} />}
+    </Page>
   )
 }
 
-function ProductForm({ initial, onClose }: { initial: Draft; onClose: () => void }) {
+function ProductForm({ initial, onClose, onDelete }: { initial: Draft; onClose: () => void; onDelete?: () => void }) {
   const [d, setD] = useState(initial)
   const save = useApiMutation((v: Draft) => {
     const { id, ...data } = v
@@ -61,8 +62,8 @@ function ProductForm({ initial, onClose }: { initial: Draft; onClose: () => void
 
   return (
     <Modal title={d.id ? 'Edit Produk' : 'Produk Baru'} onClose={onClose}>
-      <form onSubmit={submit} className="grid grid-cols-2 gap-4">
-        <Field label="Nama produk" className="col-span-2">
+      <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+        <Field label="Nama produk" className="sm:col-span-2">
           <input className="input" value={d.name} onChange={(e) => set('name', e.target.value)} required autoFocus />
         </Field>
         <Field label="Kode / SKU">
@@ -71,18 +72,17 @@ function ProductForm({ initial, onClose }: { initial: Draft; onClose: () => void
         <Field label="Satuan">
           <input className="input" value={d.unit} onChange={(e) => set('unit', e.target.value)} placeholder="pcs, kg, dus…" required />
         </Field>
-        <Field label="Harga default (Rp)" className="col-span-2" hint="Bisa diubah lagi per pesanan.">
+        <Field label="Harga default (Rp)" className="sm:col-span-2" hint="Bisa diubah lagi per pesanan.">
           <input className="input" type="number" min={0} value={d.defaultPrice} onChange={(e) => set('defaultPrice', Number(e.target.value))} required />
         </Field>
-        <Field label="Keterangan" className="col-span-2">
+        <Field label="Keterangan" className="sm:col-span-2">
           <textarea className="input" rows={2} value={d.description} onChange={(e) => set('description', e.target.value)} />
         </Field>
-        <label className="col-span-2 flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={d.active} onChange={(e) => set('active', e.target.checked)} /> Aktif (muncul di pilihan produk)
-        </label>
-        <div className="col-span-2"><ErrorText error={save.error} /></div>
-        <div className="col-span-2 flex justify-end gap-2">
-          <button type="button" className="btn-ghost" onClick={onClose}>Batal</button>
+        <div className="sm:col-span-2"><Switch label="Aktif" hint="Muncul di pilihan produk saat membuat pesanan" checked={d.active} onChange={(v) => set('active', v)} /></div>
+        <div className="sm:col-span-2"><ErrorText error={save.error} /></div>
+        <div className="flex items-center gap-2 sm:col-span-2">
+          {onDelete && <DeleteButton onConfirm={onDelete} />}
+          <button type="button" className="btn-ghost ml-auto" onClick={onClose}>Batal</button>
           <button className="btn-primary" disabled={save.isPending}>Simpan</button>
         </div>
       </form>

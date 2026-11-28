@@ -21,7 +21,8 @@ function companyOf(settings: Settings): DocSnapshot['company'] {
 
 async function buildSnapshot(t: Target, settings: Settings): Promise<DocSnapshot> {
   const order = await loadOrder(t.orderId)
-  const company = companyOf(settings)
+  // Images are overlaid live from Settings on every read (loadDocument); storing copies would bloat each row.
+  const company = { ...companyOf(settings), logoUrl: null, signatureUrl: null }
   const invoice = order.documents.find((d) => d.type === 'invoice')
 
   const snap: DocSnapshot = {

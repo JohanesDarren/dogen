@@ -16,20 +16,23 @@ type Props = {
 /** Signature column. When `signatureUrl` is given the image can be dragged (edit mode); position saved in mm. */
 export function SignatureBlock({ heading, name, title, signatureUrl, position, editable, onMove }: Props) {
   const pos = position ?? { x: 0, y: 0 }
-  const start = useRef<{ px: number; py: number; x: number; y: number } | null>(null)
+  const start = useRef<{ px: number; py: number; x: number; y: number; k: number } | null>(null)
 
   function down(e: React.PointerEvent<HTMLImageElement>) {
     if (!editable) return
     e.preventDefault()
     e.currentTarget.setPointerCapture(e.pointerId)
-    start.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y }
+    // on phones the sheet is shown scaled; k = on-screen px per layout px
+    const box = e.currentTarget.parentElement!
+    const k = box.getBoundingClientRect().width / box.offsetWidth || 1
+    start.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y, k }
   }
   function move(e: React.PointerEvent) {
     if (!start.current) return
     const clamp = (v: number) => Math.max(-60, Math.min(60, Math.round(v * 2) / 2))
     onMove?.({
-      x: clamp(start.current.x + (e.clientX - start.current.px) / PX_PER_MM),
-      y: clamp(start.current.y + (e.clientY - start.current.py) / PX_PER_MM),
+      x: clamp(start.current.x + (e.clientX - start.current.px) / start.current.k / PX_PER_MM),
+      y: clamp(start.current.y + (e.clientY - start.current.py) / start.current.k / PX_PER_MM),
     })
   }
   const up = () => (start.current = null)
