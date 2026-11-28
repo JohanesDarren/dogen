@@ -44,6 +44,20 @@ body { @apply bg-canvas text-slate-800 antialiased; -webkit-tap-highlight-color:
 @media (min-width: 640px) { .anim-sheet { animation: pop-in .18s ease-out; } }
 @media (prefers-reduced-motion: reduce) { .anim-fade, .anim-sheet { animation: none; } }
 
+/* ---------- login monsters ---------- */
+.monster { transition: transform .45s cubic-bezier(.34,1.56,.64,1); cursor: default; }
+.monster-pupil { transition: transform .12s ease-out; }
+.monster-blink { transform-box: fill-box; transform-origin: center; animation: monster-blink 5s infinite; }
+.monster-shake { animation: monster-shake .5s ease-in-out 2; }
+.monster-hop { animation: monster-hop .6s cubic-bezier(.34,1.56,.64,1); }
+@keyframes monster-blink { 0%, 94%, 100% { scale: 1 1; } 97% { scale: 1 .1; } }
+@keyframes monster-shake { 0%, 100% { translate: 0; } 25% { translate: -7px 0; } 75% { translate: 7px 0; } }
+@keyframes monster-hop { 0%, 100% { translate: 0; } 40% { translate: 0 -22px; } }
+@media (prefers-reduced-motion: reduce) {
+  .monster, .monster-pupil { transition: none; }
+  .monster-blink, .monster-shake, .monster-hop { animation: none; }
+}
+
 /* ---------- document sheet (A4) ---------- */
 .doc-sheet {
   width: 210mm;

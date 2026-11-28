@@ -52,7 +52,7 @@ export function SettingsPage() {
 
   return (
     <form onSubmit={submit}>
-    <Page className="max-w-4xl">
+    <Page>
       <PageHeader
         title="Pengaturan"
         subtitle="Data ini otomatis dipakai di kop & tanda tangan semua dokumen baru."
@@ -64,8 +64,9 @@ export function SettingsPage() {
         }
       />
       <ErrorText error={save.error || imgError} />
+      <div className="grid items-start gap-5 xl:grid-cols-2">
 
-      <section className="card mb-5 p-4 sm:p-6">
+      <section className="card p-4 sm:p-6">
         <h2 className="mb-4 flex items-center gap-2 font-semibold"><Building2 className="size-4 text-brand-600" />Kop Perusahaan</h2>
         <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
           <div>
@@ -96,7 +97,7 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <section className="card mb-5 p-4 sm:p-6">
+      <section className="card p-4 sm:p-6">
         <h2 className="mb-4 flex items-center gap-2 font-semibold"><PenLine className="size-4 text-brand-600" />Penandatangan</h2>
         <div className="grid gap-4 sm:grid-cols-[1fr_260px]">
           <div className="grid content-start gap-4">
@@ -120,7 +121,7 @@ export function SettingsPage() {
         <p className="mt-3 text-xs text-slate-500">Posisi tanda tangan bisa digeser di masing-masing dokumen (tombol “Atur posisi TTD”).</p>
       </section>
 
-      <section className="card mb-5 p-4 sm:p-6">
+      <section className="card p-4 sm:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="flex items-center gap-2 font-semibold"><Landmark className="size-4 text-brand-600" />Rekening Bank <span className="hidden font-normal text-slate-500 sm:inline">(tampil di Invoice)</span></h2>
           <button type="button" className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 text-sm font-semibold text-brand-600 hover:bg-brand-50"
@@ -142,7 +143,7 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <section className="card mb-5 p-4 sm:p-6">
+      <section className="card p-4 sm:p-6">
         <h2 className="mb-1 flex items-center gap-2 font-semibold"><Hash className="size-4 text-brand-600" />Format Nomor</h2>
         <p className="mb-4 text-xs text-slate-500">
           Kode: <code>{'{YYYY}'}</code> tahun, <code>{'{MM}'}</code> bulan, <code>{'{ROMAN}'}</code> bulan romawi, <code>{'{DD}'}</code> tanggal,
@@ -157,11 +158,12 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <section className="card p-4 sm:p-6">
+      <section className="card p-4 sm:p-6 xl:col-span-2">
         <Field label="Catatan kaki dokumen" hint="Tampil di bagian bawah setiap dokumen (opsional).">
           <textarea className="input" rows={2} value={d.footerNote} onChange={(e) => set('footerNote', e.target.value)} />
         </Field>
       </section>
+      </div>
 
     </Page>
       <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-slate-200/70 bg-white/95 px-4 py-3 backdrop-blur md:hidden">

@@ -12,7 +12,7 @@ export function PageHeader({ title, subtitle, actions }: { title: ReactNode; sub
   )
 }
 
-/** Page container: tight on phones, roomy on desktop. */
-export function Page({ children, className = 'max-w-6xl' }: { children: ReactNode; className?: string }) {
-  return <div className={`mx-auto w-full px-4 py-5 sm:px-6 lg:px-8 lg:py-8 ${className}`}>{children}</div>
+/** Page container: fills the whole workspace; tight padding on phones. */
+export function Page({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`w-full px-4 py-5 sm:px-6 lg:px-8 lg:py-8 ${className}`}>{children}</div>
 }
