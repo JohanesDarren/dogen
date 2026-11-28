@@ -18,3 +18,22 @@ body { @apply bg-slate-50 text-slate-800 antialiased; }
 @utility input { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100; }
 @utility label { @apply mb-1 block text-sm font-medium text-slate-700; }
 @utility card { @apply rounded-lg border border-slate-200 bg-white; }
+
+/* ---------- document sheet (A4) ---------- */
+.doc-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 14mm 16mm;
+  font-size: 10.5pt;
+}
+.doc-table tr, .doc-keep { break-inside: avoid; }
+.doc-table thead { display: table-header-group; }
+.doc-table tfoot { display: table-row-group; }
+
+@page { size: A4; margin: 12mm 14mm; }
+
+@media print {
+  html, body, #root { height: auto; background: white; }
+  .doc-sheet { width: auto; min-height: 0; padding: 0; box-shadow: none; margin: 0; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

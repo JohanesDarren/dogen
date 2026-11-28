@@ -22,7 +22,7 @@ export function AppLayout() {
   const logout = useLogout()
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full print:block print:h-auto">
       <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white print:hidden">
         <div className="flex items-center gap-2.5 px-5 py-5">
           <img src="/favicon.svg" alt="" className="h-8 w-8" />
@@ -61,7 +61,7 @@ export function AppLayout() {
           </button>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 overflow-y-auto">
+      <main className="min-w-0 flex-1 overflow-y-auto print:overflow-visible">
         <Outlet />
       </main>
     </div>

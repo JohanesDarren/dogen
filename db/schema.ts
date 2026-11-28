@@ -8,10 +8,7 @@ const money = (name: string) => bigint(name, { mode: 'number' })
 const created = () => timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 const updated = () => timestamp('updated_at', { withTimezone: true }).defaultNow().notNull()
 
-export type BankAccount = { bank: string; number: string; holder: string }
-export type SigPosition = { x: number; y: number }
-export type DocType = 'order_list' | 'invoice' | 'delivery_note' | 'receipt'
-export type NumberKey = DocType | 'order'
+import type { BankAccount, SigPosition, DocType, NumberKey, CustomerSnapshot, DocSnapshot } from '../shared/types.js'
 
 export const DEFAULT_NUMBER_FORMATS: Record<NumberKey, string> = {
   order: 'PO/{YYYY}/{MM}/{SEQ:3}',
@@ -26,6 +23,7 @@ export const settings = pgTable('settings', {
   id: integer('id').primaryKey().default(1),
   companyName: text('company_name').notNull().default(''),
   address: text('address').notNull().default(''),
+  city: text('city').notNull().default(''),
   phone: text('phone').notNull().default(''),
   email: text('email').notNull().default(''),
   logoUrl: text('logo_url'),
@@ -61,8 +59,6 @@ export const products = pgTable('products', {
   createdAt: created(),
   updatedAt: updated(),
 })
-
-export type CustomerSnapshot = { name: string; address: string; phone: string; email: string }
 
 export const orders = pgTable('orders', {
   id: serial('id').primaryKey(),
@@ -120,10 +116,10 @@ export const documents = pgTable('documents', {
   type: varchar('type', { length: 24 }).$type<DocType>().notNull(),
   number: varchar('number', { length: 64 }).notNull(),
   orderId: integer('order_id').notNull().references(() => orders.id, { onDelete: 'cascade' }),
-  shipmentId: integer('shipment_id').references(() => shipments.id, { onDelete: 'set null' }),
-  paymentId: integer('payment_id').references(() => payments.id, { onDelete: 'set null' }),
+  shipmentId: integer('shipment_id').references(() => shipments.id, { onDelete: 'cascade' }),
+  paymentId: integer('payment_id').references(() => payments.id, { onDelete: 'cascade' }),
   issuedDate: date('issued_date').notNull(),
-  snapshot: jsonb('snapshot').$type<Record<string, unknown>>().notNull(),
+  snapshot: jsonb('snapshot').$type<DocSnapshot>().notNull(),
   sigPosition: jsonb('sig_position').$type<SigPosition>(),
   createdAt: created(),
   updatedAt: updated(),

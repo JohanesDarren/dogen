@@ -6,7 +6,7 @@ Deployed at https://dogen.vercel.app.
 
 ## Stack
 React 19 + Vite + TypeScript + Tailwind 4 · Hono API as one Vercel Function (`api/index.ts`)
-· PostgreSQL (Neon in production) via Drizzle ORM · Vercel Blob for logo/signature images.
+· PostgreSQL (Neon in production) via Drizzle ORM. Logo & signature stored as compressed images in the DB.
 
 ## Local development
 ```bash
@@ -30,4 +30,4 @@ Vercel runs `drizzle-kit migrate` before each build (`vercel-build` script).
 
 ## Deploy (Vercel)
 Project env vars: `DATABASE_URL` (Neon pooled URL), `JWT_SECRET`, `ADMIN_EMAIL`,
-`ADMIN_PASSWORD_HASH`, `BLOB_READ_WRITE_TOKEN`.
+`ADMIN_PASSWORD_HASH`.
